@@ -1,0 +1,54 @@
+@using InertiaCore
+@using BookManagementSystem.Helpers
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnv
+@{
+    var isDev = HostEnv.IsDevelopment();
+    var prodScript = "";
+    var prodCss = new List<string>();
+    if (!isDev)
+    {
+        var asset = ViteManifestHelper.GetAsset(HostEnv.WebRootPath, "resources/js/app.jsx");
+        prodScript = asset.ScriptSrc;
+        prodCss = asset.CssHrefs;
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title inertia>Book Management System</title>
+
+    @if (isDev)
+    {
+        @* Manual React Fast Refresh preamble - needed since we're not using laravel-vite-plugin *@
+        <script type="module">
+            import RefreshRuntime from 'http://localhost:5173/@@react-refresh'
+            RefreshRuntime.injectIntoGlobalHook(window)
+            window.$RefreshReg$ = () => {}
+            window.$RefreshSig$ = () => (type) => type
+            window.__vite_plugin_react_preamble_installed__ = true
+        </script>
+        <script type="module" src="http://localhost:5173/@@vite/client"></script>
+    }
+    else
+    {
+        foreach (var css in prodCss)
+        {
+            <link rel="stylesheet" href="@css" />
+        }
+    }
+</head>
+<body class="bg-gray-50">
+@await Inertia.Html(Model)
+
+@if (isDev)
+{
+    <script type="module" src="http://localhost:5173/resources/js/app.jsx"></script>
+}
+else
+{
+    <script type="module" src="@prodScript"></script>
+}
+</body>
+</html>
